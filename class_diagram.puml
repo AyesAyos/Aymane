@@ -1,0 +1,61 @@
+@startuml
+skinparam classAttributeIconSize 0
+hide circle
+
+enum CashFlowNature {
+    ENTREE
+    SORTIE
+}
+
+enum FluxStatut {
+    VALIDE
+    EN_ATTENTE
+    ANNULE
+}
+
+class PosteBudgetaire {
+    +poste_id : int
+    +code_poste : string
+    +libelle : string
+    +departement : string
+    +nature : CashFlowNature
+}
+
+class BudgetMensuel {
+    +budget_id : int
+    +mois : date
+    +montant_prevu : decimal(18,2)
+}
+
+class CompteTresorerie {
+    +compte_id : int
+    +nom_compte : string
+    +devise : char(3)
+    +solde_initial : decimal(18,2)
+}
+
+class FluxTresorerie {
+    +flux_id : bigint
+    +date_operation : date
+    +date_valeur : date
+    +montant : decimal(18,2)
+    +statut : FluxStatut
+}
+
+PosteBudgetaire "1" --> "0..*" BudgetMensuel : planifie >
+PosteBudgetaire "1" --> "0..*" FluxTresorerie : classe >
+CompteTresorerie "1" --> "0..*" FluxTresorerie : enregistre >
+
+PosteBudgetaire ..> CashFlowNature : uses
+FluxTresorerie ..> FluxStatut : uses
+
+note right of BudgetMensuel
+  UNIQUE (poste_id, mois)
+  montant_prevu >= 0
+end note
+
+note right of FluxTresorerie
+  montant > 0
+  date_valeur >= date_operation
+end note
+@enduml
