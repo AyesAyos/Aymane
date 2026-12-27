@@ -20,14 +20,13 @@ rectangle "Treasury & Budget System" {
 
 DF --> UC1
 DF --> UC2
-DF --> UC6
+DF --> UC8
 DF --> UC7
 
 CA --> UC3
 CA --> UC4
-CA --> UC5
 
-SYS --> UC6
+SYS --> UC8
 SYS --> UC7
 
 UC3 ..> UC5 : <<include>>
