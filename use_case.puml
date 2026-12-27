@@ -1,0 +1,36 @@
+@startuml
+left to right direction
+skinparam actorStyle stickman
+skinparam packageStyle rectangle
+
+actor "Finance Director /\nAnalyst" as DF
+actor "Cashier /\nAccountant" as CA
+actor "BI / Reporting\nEngine" as SYS
+
+rectangle "Treasury & Budget System" {
+    usecase "Define Budget Items\n& Departments" as UC1
+    usecase "Set Monthly Budgets" as UC2
+    usecase "Record Cash Flow" as UC3
+    usecase "Validate / Cancel\nCash Flow" as UC4
+    usecase "Reconcile Accounts\n& Balances" as UC5
+    usecase "Run Budget vs.\nActual Report" as UC6
+    usecase "Track Cashflow\n& Burn Rate" as UC7
+    usecase "Flag Budget Overruns" as UC8
+}
+
+DF --> UC1
+DF --> UC2
+DF --> UC6
+DF --> UC7
+
+CA --> UC3
+CA --> UC4
+CA --> UC5
+
+SYS --> UC6
+SYS --> UC7
+
+UC3 ..> UC5 : <<include>>
+UC8 ..> UC6 : <<extend>>
+
+@enduml
