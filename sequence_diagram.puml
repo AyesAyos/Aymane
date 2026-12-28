@@ -1,0 +1,45 @@
+@startuml
+autonumber
+skinparam actorStyle stickman
+
+actor "Cashier /\nAccountant" as CA
+actor "Finance Director /\nAnalyst" as DF
+participant "Treasury & Budget\nSystem" as SYS
+database "SQL Database" as DB
+actor "BI / Reporting\nEngine" as BI
+
+== Record Cash Flow + Included Reconciliation (UC3, UC5) ==
+CA -> SYS : recordCashFlow(compte_id, poste_id, date_operation, date_valeur, montant)
+SYS -> DB : verify CompteTresorerie & PosteBudgetaire (nature: CashFlowNature)
+DB --> SYS : valid
+
+alt date_valeur < date_operation or montant <= 0
+    SYS --> CA : reject (constraint violation)
+else valid input
+    SYS -> DB : INSERT FluxTresorerie (statut = EN_ATTENTE)
+    DB --> SYS : flux_id
+    group <<include>> Reconcile Accounts & Balances (UC5)
+        SYS -> DB : SELECT solde_initial, SUM(flux_tresorerie) WHERE statut = VALIDE
+        DB --> SYS : reconciled_balance
+    end
+    SYS --> CA : confirmation(flux_id, EN_ATTENTE, reconciled_balance)
+end
+
+== Validate or Cancel Cash Flow (UC4) ==
+CA -> SYS : updateFluxStatut(flux_id, targetStatut: FluxStatut)
+SYS -> DB : UPDATE FluxTresorerie SET statut = targetStatut
+DB --> SYS : updated
+
+== Budget vs. Actual, Burn Rate & Overrun Flag (UC6, UC7, UC8) ==
+DF -> SYS : runBudgetVsActual(mois)
+BI -> SYS : fetchReportingDataset(mois)
+SYS -> DB : JOIN BudgetMensuel, PosteBudgetaire, FluxTresorerie (VALIDE)
+DB --> SYS : planned vs. actual rows & burn rate
+
+alt ecart > threshold <<extend>>
+    SYS --> DF : flagBudgetOverrun(poste_id, ecart)
+end
+
+SYS --> DF : budgetVsActualReport & burnRate
+SYS --> BI : reportingPayload
+@enduml
