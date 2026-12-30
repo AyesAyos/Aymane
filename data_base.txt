@@ -1,0 +1,35 @@
+CREATE TABLE postes_budgetaires (
+    poste_id        INT PRIMARY KEY,
+    code_poste      VARCHAR(20) NOT NULL UNIQUE,
+    libelle         VARCHAR(100) NOT NULL,
+    departement     VARCHAR(50) NOT NULL,
+    nature          VARCHAR(10) NOT NULL
+                    CHECK (nature IN ('ENTREE', 'SORTIE'))
+);
+
+CREATE TABLE budgets_mensuels (
+    budget_id       INT PRIMARY KEY,
+    poste_id        INT NOT NULL REFERENCES postes_budgetaires(poste_id),
+    mois            DATE NOT NULL,
+    montant_prevu   DECIMAL(18, 2) NOT NULL CHECK (montant_prevu >= 0),
+    CONSTRAINT uq_budget_poste_mois UNIQUE (poste_id, mois)
+);
+
+CREATE TABLE comptes_tresorerie (
+    compte_id       INT PRIMARY KEY,
+    nom_compte      VARCHAR(80) NOT NULL,
+    devise          CHAR(3) NOT NULL DEFAULT 'MAD',
+    solde_initial   DECIMAL(18, 2) NOT NULL
+);
+
+CREATE TABLE flux_tresorerie (
+    flux_id         BIGINT PRIMARY KEY,
+    compte_id       INT NOT NULL REFERENCES comptes_tresorerie(compte_id),
+    poste_id        INT NOT NULL REFERENCES postes_budgetaires(poste_id),
+    date_operation  DATE NOT NULL,
+    date_valeur     DATE NOT NULL,
+    montant         DECIMAL(18, 2) NOT NULL CHECK (montant > 0),
+    statut          VARCHAR(15) NOT NULL DEFAULT 'EN_ATTENTE'
+                    CHECK (statut IN ('VALIDE', 'EN_ATTENTE', 'ANNULE')),
+    CONSTRAINT chk_flux_dates CHECK (date_valeur >= date_operation)
+);
